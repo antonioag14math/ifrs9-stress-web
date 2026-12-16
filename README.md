@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# IFRS 9 & Basel III IRB Stress Testing — Executive Web Platform
 
-## Getting Started
+Institutional full-stack frontend built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Recharts**, designed as the executive web interface for the [`ifrs9-stress-engine`](https://github.com/antonioag14math/ifrs9-stress-engine) quantitative credit risk platform.
 
-First, run the development server:
+---
+
+## Hybrid Quantitative Architecture
+
+To guarantee zero-latency interactivity on **Vercel** even when no Python backend container is active, the platform operates in a dual execution mode:
+
+1. **Live FastAPI Mode (`NEXT_PUBLIC_API_URL`):** Automatically checks `GET /health`. When reachable, routes stress tests, custom CSV loan tapes, DuckDB audit logging, and ReportLab PDF / 5-sheet Excel exports through the Python FastAPI service.
+2. **Client Quant Core Fallback (TypeScript):** When deployed statically on Vercel without an active API server, executes an exact TypeScript implementation of the **Vasicek PiT PD**, **Frye–Jacobs Downturn LGD**, **IFRS 9 SICR & Lifetime ECL**, and **Basel III IRB RWA / CET1** equations directly in the browser with reproducible deterministic seeding.
+
+---
+
+## Key Features
+
+- **5 Executive KPI Cards:** Probability-Weighted ECL, Stage 1 → 2 SICR Migration, Jensen Convexity Uplift, Stressed RWA, and Stressed CET1 Ratio with real-time SREP Pass/Breach status badge.
+- **Interactive Risk Control Panel:** Switch between 3 European macro presets (*EBA Severe Tail*, *Moderate Recession*, *Rate Shock & Stagflation*), tune Year-1 GDP / Unemployment / HPI shocks, and adjust Initial CET1, SREP hurdle, and SICR PD multiplier.
+- **Institutional Visualizations:**
+  - Basel III **CET1 Capital Ratio Waterfall** (Initial CET1 → Post-Tax ECL Shock → RWA Inflation → Stressed CET1 vs. SREP line).
+  - **IFRS 9 ECL Stacked Bar Chart** by scenario and asset class (`Mortgage`, `SME Corporate`, `Consumer`).
+  - **3×3 IFRS 9 Stage Transition Heatmap** and EAD vs. ECL stage concentration breakdown.
+  - **Jensen's Inequality Convexity Curve** sweeping systematic factor $Z$.
+- **Loan-Level Explorer & Custom CSV Ingestion:** Filter top stressed exposures by loan ID, segment, country, and stage; download a 250-loan European template; upload and validate custom CSV tapes; and export filtered results or audit snapshots.
+
+---
+
+## Local Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`. To connect against your local Python FastAPI engine, create `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```env
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Production Verification & Vercel Deployment
 
-## Learn More
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+```
 
-To learn more about Next.js, take a look at the following resources:
+Deploy directly on [Vercel](https://vercel.com) by importing this GitHub repository (framework preset: **Next.js**, root directory: `./`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Author
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Antonio Aguilera González** — Quantitative Risk & Data Engineering
+- GitHub: [github.com/antonioag14math](https://github.com/antonioag14math)
+- LinkedIn: [linkedin.com/in/antonioag14](https://www.linkedin.com/in/antonioag14)
